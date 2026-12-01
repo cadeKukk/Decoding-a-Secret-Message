@@ -2,6 +2,10 @@
 
 `grid_printer.py` decodes a message hidden in a published Google Doc. The document holds a table where each row gives an x coordinate, a character and a y coordinate; the script fetches the page, reads that table and prints the characters in their positions, so the message appears as a picture made of text.
 
+![The example table's 20 rows of x, character and y on the left; the same rows placed as cells on a 7 by 5 grid with y counting up from the bottom, the row (1, #, 2) highlighted as the bar of the H; and on the right the five lines the script prints, which spell HI.](docs/how-it-works.png)
+
+*The bundled example, step by step. The table and the printed lines are the real input and output of `print_character_grid()`; the middle grid is drawn from that output to show where each row lands.*
+
 ## Example
 
 [docs/example-grid.html](docs/example-grid.html) is a small table of 20 cells. Run through the script, it prints:
@@ -58,5 +62,6 @@ print_character_grid("https://docs.google.com/document/d/e/YOUR_DOCUMENT/pub")
 | `grid_printer.py` | The decoder: `print_character_grid(url)` |
 | `docs/example-grid.html` | Example coordinate table that spells HI |
 | `docs/expected-output.txt` | What the script prints for the example |
+| `docs/how-it-works.png` | The picture at the top of this page |
 
 The same script is also in [Decoding-Secret-Message](https://github.com/cadeKukk/Decoding-Secret-Message), which has a different example and a demo that runs without a server.
