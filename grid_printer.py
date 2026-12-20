@@ -35,6 +35,10 @@ def print_character_grid(doc_url: str) -> None:
                 x = int(cells[0].get_text().strip())
                 char = cells[1].get_text().strip()  # Get the actual character
                 y = int(cells[2].get_text().strip())
+                if x < 0 or y < 0:
+                    continue  # A negative index would wrap to the far edge
+                if not char:
+                    char = ' '  # A space cell keeps its place in the line
                 points.append((x, y, char))
                 max_x = max(max_x, x)
                 max_y = max(max_y, y)
