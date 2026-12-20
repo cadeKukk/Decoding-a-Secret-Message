@@ -50,17 +50,19 @@ print_character_grid("https://docs.google.com/document/d/e/YOUR_DOCUMENT/pub")
 ## How it reads the table
 
 - It uses the first `<table>` on the page and skips its first row as the header.
-- Each data row must have exactly three cells, in the order x, character, y, with whole numbers for the coordinates. Rows with fewer or more cells, or a coordinate that isn't a whole number, are skipped. Negative numbers are not skipped (see Known issues).
+- Each data row must have exactly three cells, in the order x, character, y, with non-negative whole numbers for the coordinates. Rows that don't fit are skipped.
+- A character cell that is empty or holds only a space (or a non-breaking space) is printed as a space, so the rest of its line keeps its place.
 - The grid is as wide as the largest x and as tall as the largest y. Positions with no character are filled with spaces, so rows can end in trailing spaces.
 - y counts up from the bottom, so the highest row is printed first.
 - Problems (no table, no usable rows, a request that fails to connect) are printed to standard error. An HTTP error page such as a 401 or 404 is read like any other page, so it shows up as `No table found in the document.`
 
-## Known issues
+## Tests
 
-Two kinds of row come out wrong. Both were checked against the current script with small tables served locally.
+`tests/test_grid_printer.py` serves small tables from a local `http.server` and checks what the script prints: the bundled example, negative coordinates, space cells and rows that don't fit. It needs only the two packages above. From the repository root:
 
-- **Negative coordinates wrap around.** Python reads a negative list index from the end, so a row with x = -1 lands in the last column and a row with y = -1 lands in the top row, overwriting whatever was there. With A at (0, 0), B at (2, 0) and C at (1, 1), adding N at (-1, 0) and M at (0, -1) prints `MC ` over `A N` instead of ` C ` over `A B`.
-- **A cell holding only a space disappears.** The character is trimmed with `strip()`, which also removes spaces and non-breaking spaces, so the cell adds nothing and the rest of its line moves one place left. Rows A, space, B at x = 0, 1, 2 print `AB` instead of `A B`.
+```sh
+python -m unittest discover tests
+```
 
 ## Files
 
@@ -70,5 +72,6 @@ Two kinds of row come out wrong. Both were checked against the current script wi
 | `docs/example-grid.html` | Example coordinate table that spells HI |
 | `docs/expected-output.txt` | What the script prints for the example |
 | `docs/how-it-works.png` | The picture at the top of this page |
+| `tests/test_grid_printer.py` | Unit tests (standard library `unittest`) |
 
 The same script is also in [Decoding-Secret-Message](https://github.com/cadeKukk/Decoding-Secret-Message), which has a different example and a demo that runs without a server.
