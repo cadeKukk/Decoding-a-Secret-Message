@@ -50,10 +50,17 @@ print_character_grid("https://docs.google.com/document/d/e/YOUR_DOCUMENT/pub")
 ## How it reads the table
 
 - It uses the first `<table>` on the page and skips its first row as the header.
-- Each data row must have exactly three cells, in the order x, character, y, with non-negative whole numbers for the coordinates. Rows that don't fit are skipped.
+- Each data row must have exactly three cells, in the order x, character, y, with whole numbers for the coordinates. Rows with fewer or more cells, or a coordinate that isn't a whole number, are skipped. Negative numbers are not skipped (see Known issues).
 - The grid is as wide as the largest x and as tall as the largest y. Positions with no character are filled with spaces, so rows can end in trailing spaces.
 - y counts up from the bottom, so the highest row is printed first.
-- Problems (no table, no usable rows, a failed request) are printed to standard error.
+- Problems (no table, no usable rows, a request that fails to connect) are printed to standard error. An HTTP error page such as a 401 or 404 is read like any other page, so it shows up as `No table found in the document.`
+
+## Known issues
+
+Two kinds of row come out wrong. Both were checked against the current script with small tables served locally.
+
+- **Negative coordinates wrap around.** Python reads a negative list index from the end, so a row with x = -1 lands in the last column and a row with y = -1 lands in the top row, overwriting whatever was there. With A at (0, 0), B at (2, 0) and C at (1, 1), adding N at (-1, 0) and M at (0, -1) prints `MC ` over `A N` instead of ` C ` over `A B`.
+- **A cell holding only a space disappears.** The character is trimmed with `strip()`, which also removes spaces and non-breaking spaces, so the cell adds nothing and the rest of its line moves one place left. Rows A, space, B at x = 0, 1, 2 print `AB` instead of `A B`.
 
 ## Files
 
